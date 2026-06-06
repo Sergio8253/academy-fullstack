@@ -1,0 +1,214 @@
+/* Global Styles */
+body {
+  padding-top: 70px; /* Space for fixed navigation bar */
+  background-color: #f8f9fa;
+  font-family: 'Poppins', sans-serif; /* Google Fonts */
+  margin: 0;
+  color: #333;
+}
+
+/*Decorations */
+.figure-basic{
+  position: fixed;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+.fig1{
+  bottom: 0;
+  left: 0;
+  border-width: 0 1000px 100px 0;
+  border-color: transparent transparent rgba(122, 220, 255, 0.5) transparent;
+  z-index: -1;
+}
+.fig2{
+  bottom: 0;
+  left: 0;
+  border-width: 0 100px 700px 0;
+  border-color: transparent transparent rgba(36, 185, 240, 0.5) transparent;
+  z-index: -1;
+}
+.fig3{
+  bottom: 0;
+  right: 0;
+  border-width: 1000px 0 0 100px;
+  border-color: rgba(0, 0, 0, 1) transparent transparent transparent;
+  z-index: -1;
+}
+
+/* Hero Section (if included in header.html) */
+.hero {
+  height: 100vh;
+  background-image: url("https://www.jumpstartmag.com/wp-content/uploads/2025/02/image-1500x800-copy.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  animation: fadeIn 1s ease-in-out;
+}
+
+/* Hero text animations */
+.hero h1,
+.hero p,
+.hero a {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 1s ease forwards;
+}
+.hero h1 {
+  animation-delay: 0.2s;
+}
+.hero p {
+  animation-delay: 0.4s;
+}
+.hero a {
+  animation-delay: 0.6s;
+}
+
+/* Styles for common elements [TESTING] */
+.common-element-style {
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    border-radius: 25px;
+    padding: 0.375rem 0.75rem;
+    transition: all 0.3s ease;
+}
+.common-circle-style {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 25px;
+  text-align: center;
+}
+
+/* Styles for common interactive elements */
+.common-interactive-style {
+    background-color: #000000;
+    color: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 25px;
+    padding: 0.375rem 0.75rem;
+    transition: all 0.3s ease;
+}
+.common-interactive-style:hover {
+    transform: scale(1.1);
+}
+.common-interactive-style:active {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+/* Styles for Admin Buttons */
+.btn-primary {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+.btn-primary:hover {
+  background-color: #0069d9;
+  border-color: #005cbf;
+}
+
+/* Styles for sections */
+section {
+  margin-bottom: 50px;
+  padding: 20px 0;
+}
+
+/* Section Titles */
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #212529;
+  text-transform: capitalize;
+}
+
+/* Navigation Bar */
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+/* Background */
+.bg-custom {
+  background-color: #000000
+}
+
+/* Course Cards */
+.course-item {
+  width: 350px;
+  scroll-snap-align: start;
+}
+.course-card {
+  border: none;
+  height: 400px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.course-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+.course-image {
+    width: 100%;
+    height: 200px;
+    object-fit: fill;
+}
+
+/* Testimonials Section */
+#testimonials {
+  background-color: #f0f2f5;
+  padding: 60px 0;
+}
+#testimonials blockquote {
+  font-size: 1.2rem;
+  font-style: italic;
+  color: #555;
+}
+
+/* Testimonials Carousel */
+.carousel-item {
+  padding: 30px;
+}
+
+/* Contact Form */
+.contact-form {
+  max-width: 600px;
+}
+.contact-form .form-control {
+  border-radius: 0;
+  padding: 10px;
+}
+.contact-form .form-control:focus {
+  border-color: #007bff;
+  box-shadow: none;
+}
+
+/*Image Format for Professor Profile Pictures*/
+.professor-image {
+    width: 100%;
+    height: 600px;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* General link transition */
+a {
+  transition: color 0.3s ease;
+}
+a:hover {
+  color: #007bff;
+}
+
+/* Keyframes for fade-in effect */
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

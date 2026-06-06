@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Meta tags -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses Management - CRUD</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Additional styles for CRUD forms */
+    .crud-section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  
+  <!-- Decorations Section -->
+  <section id="decorations">
+    <div class="figure-basic fig1"></div>
+    <div class="figure-basic fig2"></div>
+    <div class="figure-basic fig3"></div>
+  </section>
+
+  <div class="container py-5">
+    <h1 class="mb-4">Courses Management</h1>
+
+    <!-- Create Course Form -->
+    <section class="crud-section">
+      <h2>Create Course</h2>
+      <form id="createCourseForm">
+        <div class="mb-3">
+          <label for="courseName" class="form-label">Name</label>
+          <input type="text" class="form-control" id="courseName" required>
+        </div>
+        <div class="mb-3">
+          <label for="courseDescription" class="form-label">Description</label>
+          <textarea class="form-control" id="courseDescription" maxlength="75" placeholder="Up to 75 characters"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="courseDuration" class="form-label">Duration (time)</label>
+          <input type="text" class="form-control" id="courseDuration" required>
+        </div>
+        <div class="mb-3">
+          <label for="courseSchedule" class="form-label">Schedule</label>
+          <input type="text" class="form-control" id="courseSchedule" required>
+        </div>
+        <div class="mb-3">
+          <label for="courseImage" class="form-label">Image</label>
+          <input type="url" class="form-control" id="courseImage">
+        </div>
+        <div class="mb-3">
+          <label for="courseProfessor" class="form-label">Professor</label>
+          <select class="form-select" id="courseProfessor" required></select>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Course</button>
+      </form>
+    </section>
+
+    <!-- Read Courses: List Table -->
+    <section class="crud-section">
+      <h2>Courses List</h2>
+      <table class="table" id="coursesTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Duration</th>
+            <th>Schedule</th>     
+            <th>Image</th>
+            <th>Professor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Course rows will be inserted here via JS -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Update Course Form -->
+    <section class="crud-section">
+      <h2>Update Course</h2>
+      <form id="updateCourseForm">
+        <div class="mb-3">
+          <label for="updateCourseId" class="form-label">Course ID</label>
+          <input type="number" class="form-control" id="updateCourseId" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="searchCourseButton">Search</button>
+        <div class="mb-3 mt-3">
+          <label for="updateCourseName" class="form-label">Name</label>
+          <input type="text" class="form-control" id="updateCourseName" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateCourseDescription" class="form-label">Description</label>
+          <textarea class="form-control" id="updateCourseDescription" maxlength="75" placeholder="Up to 75 characters" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="updateCourseDuration" class="form-label">Duration</label>
+          <input type="text" class="form-control" id="updateCourseDuration" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateCourseSchedule" class="form-label">Schedule</label>
+          <input type="text" class="form-control" id="updateCourseSchedule" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateCourseImage" class="form-label">Image</label>
+          <input type="url" class="form-control" id="updateCourseImage">
+        </div>
+        <div class="mb-3">
+          <label for="updateCourseProfessor" class="form-label">Professor</label>
+          <select class="form-select" id="updateCourseProfessor" required></select>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Course</button>
+      </form>
+    </section>
+
+    <!-- Delete Course Form -->
+    <section class="crud-section">
+      <h2>Delete Course</h2>
+      <form id="deleteCourseForm">
+        <div class="mb-3">
+          <label for="deleteCourseId" class="form-label">Course ID</label>
+          <input type="number" class="form-control" id="deleteCourseId" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Delete Course</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-custom text-white text-center py-3">
+      <div class="container">
+          <p>&copy; 2025 Academy Course Management. All rights reserved.</p>
+      </div>
+  </footer>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // POST Course
+document.getElementById('createCourseForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  console.log("Create Course form submitted");
+
+  const name = document.getElementById('courseName').value;
+  const description = document.getElementById('courseDescription').value;
+  const duration = document.getElementById('courseDuration').value;
+  const schedule = document.getElementById('courseSchedule').value;
+  const image = document.getElementById('courseImage').value;
+  const professorId = parseInt(document.getElementById('courseProfessor').value);
+
+  const course = {
+    name: name,
+    description: description,
+    duration: duration,
+    schedule: schedule,
+    image: image,
+    professorId: professorId
+  };
+
+  fetch('/api/courses', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(course)
+  })
+  .then(response => response.json())
+  .then(data => {
+    console.log('Course created:', data);
+    // After creating the course, fetch the updated list of courses
+    fetch('/api/courses')
+      .then(response => response.json())
+      .then(courses => {
+        updateCoursesTable(courses); // Re-render the table with the updated list
+      })
+      .catch(error => console.error('Error fetching courses after creation:', error));
+
+    document.getElementById('createCourseForm').reset();
+  })
+  .catch(error => console.error('Error creating course:', error));
+});
+
+// GET Courses
+window.addEventListener('load', function() {
+  fetch('/api/courses')
+    .then(response => response.json())
+    .then(data => {
+      updateCoursesTable(data);
+    })
+    .catch(error => console.error('Error fetching courses:', error));
+});
+
+function updateCoursesTable(courses) {
+  const tbody = document.querySelector('#coursesTable tbody');
+  tbody.innerHTML = '';
+  courses.forEach(course => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${course.id}</td>
+      <td>${course.name}</td>
+      <td>${course.description}</td>
+      <td>${course.duration}</td>
+      <td>${course.schedule}</td>
+      <td><img src="${course.image}" alt="Course Image" style="max-width: 80px; max-height: 80px;"></td>
+      <td>${course.professor ? course.professor.name : 'N/A'}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// DELETE Course
+document.getElementById('deleteCourseForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const id = parseInt(document.getElementById('deleteCourseId').value);
+
+  fetch(`/api/courses/${id}`, {
+    method: 'DELETE',
+  })
+  .then(response => {
+    if (response.ok) {
+      console.log('Course deleted');
+      fetch('/api/courses')
+        .then(response => response.json())
+        .then(data => {
+          updateCoursesTable(data); // aquí sí pasamos la lista actualizada
+        });
+      document.getElementById('deleteCourseForm').reset();
+    } else {
+      console.error('Error deleting course');
+    }
+  })
+  .catch(error => console.error('Error deleting course:', error));
+});
+
+//GET by ID
+document.getElementById('searchCourseButton').addEventListener('click', async function(e) {
+    e.preventDefault();
+
+    const courseId = parseInt(document.getElementById('updateCourseId').value);
+
+    if (isNaN(courseId) || courseId <= 0) {
+      alert('Please enter a valid Course ID.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/courses/${courseId}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const course = await response.json();
+
+      if (course) {
+        document.getElementById('updateCourseName').value = course.name;
+        document.getElementById('updateCourseDescription').value = course.description;
+        document.getElementById('updateCourseDuration').value = course.duration;
+        document.getElementById('updateCourseSchedule').value = course.schedule;
+        document.getElementById('updateCourseImage').value = course.image;
+        //Sergio
+      } else {
+        alert('Course not found.');
+      }
+    } catch (error) {
+      console.error('Error fetching course by ID:', error);
+      alert('Error fetching course. Check the console.');
+    }
+  });
+
+  // PATCH
+  document.getElementById('updateCourseForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const courseId = parseInt(document.getElementById('updateCourseId').value);
+    const professorId = parseInt(document.getElementById('updateCourseProfessor').value);
+
+    if (isNaN(courseId) || courseId <= 0) {
+      alert('Please enter a valid Course ID.');
+      return;
+    }
+
+  
+    const updatedCourse = {
+      name: document.getElementById('updateCourseName').value,
+      description: document.getElementById('updateCourseDescription').value,
+      duration: document.getElementById('updateCourseDuration').value,
+      schedule: document.getElementById('updateCourseSchedule').value,
+      image: document.getElementById('updateCourseImage').value,
+      professorId: professorId
+    };
+
+    try {
+      const response = await fetch(`/api/courses/${courseId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updatedCourse)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const updatedCourseData = await response.json();
+      console.log('Course updated:', updatedCourseData);
+
+      fetchAndDisplayCourses();
+    } catch (error) {
+      console.error('Error updating course:', error);
+      alert('Error updating course. Check the console.');
+    }
+  });
+
+  async function fetchAndDisplayCourses() {
+    try {
+      const response = await fetch('/api/courses');
+      const data = await response.json();
+      const tbody = document.querySelector('#coursesTable tbody');
+      tbody.innerHTML = '';
+
+      data.forEach(course => {
+        const row = document.createElement('tr');
+        //Sergio abajo
+        row.innerHTML = `
+          <td>${course.id}</td>
+          <td>${course.name}</td>
+          <td>${course.description}</td>
+          <td>${course.duration}</td>
+          <td>${course.schedule}</td>
+          <td><img src="${course.image}" alt="Course Image" style="max-width: 80px; max-height: 80px;"></td>
+          <td>${course.professor ? course.professor.name : 'N/A'}</td>
+
+        `;
+        tbody.appendChild(row);
+      });
+    } catch (error) {
+      console.error('Error fetching courses:', error);
+      alert('Failed to load courses.');
+    }
+  }
+
+  async function loadProfessors() {
+    try {
+      const response = await fetch('/api/professors');
+      const professors = await response.json();
+
+      const createSelect = document.getElementById('courseProfessor');
+      const updateSelect = document.getElementById('updateCourseProfessor');
+
+      createSelect.innerHTML = '<option value="">Select a professor</option>';
+      updateSelect.innerHTML = '<option value="">Select a professor</option>';
+
+      professors.forEach(prof => {
+        const option1 = document.createElement('option');
+        option1.value = prof.id;
+        option1.textContent = prof.name;
+        createSelect.appendChild(option1);
+
+        const option2 = document.createElement('option');
+        option2.value = prof.id;
+        option2.textContent = prof.name;
+        updateSelect.appendChild(option2);
+      });
+    } catch (err) {
+      console.error('Error loading professors:', err);
+    }
+  }
+
+
+  window.addEventListener('DOMContentLoaded', () => {
+    fetchAndDisplayCourses();
+    loadProfessors();
+  });
+
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

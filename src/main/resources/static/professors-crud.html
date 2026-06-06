@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Meta tags -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professors Management</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .crud-section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  
+  <!-- Decorations Section -->
+  <section id="decorations">
+    <div class="figure-basic fig1"></div>
+    <div class="figure-basic fig2"></div>
+    <div class="figure-basic fig3"></div>
+  </section>
+
+  <div class="container py-5">
+    <h1 class="mb-4">Professors Management</h1>
+
+    <!-- Create Professor Form -->
+    <section class="crud-section">
+      <h2>Create Professor</h2>
+      <form id="createProfessorForm">
+        <div class="mb-3">
+          <label for="professorName" class="form-label">Name</label>
+          <input type="text" class="form-control" id="professorName" required>
+        </div>
+        <div class="mb-3">
+          <label for="professorEmail" class="form-label">Email</label>
+          <input type="email" class="form-control" id="professorEmail" required>
+        </div>
+        <div class="mb-3">
+          <label for="professorExpertise" class="form-label">Expertise</label>
+          <input type="text" class="form-control" id="professorExpertise" required>
+        </div>
+        <div class="mb-3">
+          <label for="professorDescription" class="form-label">Description</label>
+          <textarea class="form-control" id="professorDescription" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="professorImage" class="form-label">Image</label>
+          <input type="url" class="form-control" id="professorImage">
+        </div>      
+        <button type="submit" class="btn btn-primary">Create Professor</button>
+      </form>
+    </section>
+
+    <!-- Read Professors: List Table -->
+    <section class="crud-section">
+      <h2>Professors List</h2>
+      <table class="table" id="professorsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Expertise</th>
+            <th>Description</th>
+            <th>Image</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Professor rows will be inserted here via JS -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Update Professor Form -->
+    <section class="crud-section">
+      <h2>Update Professor</h2>
+      <form id="updateProfessorForm">
+        <div class="mb-3">
+          <label for="updateProfessorId" class="form-label">Professor ID</label>
+          <input type="number" class="form-control" id="updateProfessorId" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="searchProfessorButton">Search</button>
+        <div class="mb-3 mt-3">
+          <label for="updateProfessorName" class="form-label">Name</label>
+          <input type="text" class="form-control" id="updateProfessorName" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateProfessorEmail" class="form-label">Email</label>
+          <input type="email" class="form-control" id="updateProfessorEmail" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateProfessorExpertise" class="form-label">Expertise</label>
+          <input type="text" class="form-control" id="updateProfessorExpertise" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateProfessorDescription" class="form-label">Description</label>
+          <textarea class="form-control" id="updateProfessorDescription" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="updateProfessorImage" class="form-label">Image</label>
+          <input type="url" class="form-control" id="updateProfessorImage">
+        </div>
+        <button type="submit" class="btn btn-primary">Update Professor</button>
+      </form>
+    </section>
+
+    <!-- Delete Professor Form -->
+    <section class="crud-section">
+      <h2>Delete Professor</h2>
+      <form id="deleteProfessorForm">
+        <div class="mb-3">
+          <label for="deleteProfessorId" class="form-label">Professor ID</label>
+          <input type="number" class="form-control" id="deleteProfessorId" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Delete Professor</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-custom text-white text-center py-3">
+      <div class="container">
+          <p>&copy; 2025 Academy Course Management. All rights reserved.</p>
+      </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // GET Professors
+fetch('/api/professors')
+.then(response => response.json())
+.then(data => {
+  console.log("Professors:", data);
+  updateProfessorsTable(data); // Added call to update the professors table
+})
+.catch(error => console.error('Error fetching professors:', error));
+
+// POST Professors
+document.getElementById('createProfessorForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  console.log("Create Professor form submitted");
+  const professor = {
+    name: document.getElementById('professorName').value,
+    email: document.getElementById('professorEmail').value,
+    expertise: document.getElementById('professorExpertise').value,
+    description: document.getElementById('professorDescription').value,
+    image: document.getElementById('professorImage').value
+  };
+
+  try {
+    const response = await fetch('/api/professors', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(professor)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const createdProfessor = await response.json();
+    console.log('Professor created:', createdProfessor);
+
+    fetchAndDisplayProfessors(); // Refresh professors list
+
+    this.reset();
+  } catch (error) {
+    console.error('Error creating professor:', error);
+    alert('Error creating professor. Check the console.');
+  }
+});
+
+async function fetchAndDisplayProfessors() {
+  try {
+    const response = await fetch('/api/professors');
+    const data = await response.json();
+    updateProfessorsTable(data); // Update professors table after fetch
+  } catch (error) {
+    console.error('Error fetching professors:', error);
+    alert('Failed to load professors.');
+  }
+}
+
+function updateProfessorsTable(professors) {
+  const tbody = document.querySelector('#professorsTable tbody');
+  tbody.innerHTML = '';
+  professors.forEach(professor => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${professor.id}</td>
+      <td>${professor.name}</td>
+      <td>${professor.email}</td>
+      <td>${professor.expertise}</td>
+      <td>${professor.description}</td>
+      <td><img src="${professor.image}" alt="Professor Image" style="max-width: 80px; max-height: 80px;"></td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', fetchAndDisplayProfessors);
+
+// DELETE Professor
+document.getElementById('deleteProfessorForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const professorId = parseInt(document.getElementById('deleteProfessorId').value);
+
+  try {
+    const response = await fetch(`/api/professors/${professorId}`, {
+      method: 'DELETE',
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    console.log(`Professor with ID ${professorId} deleted.`);
+    fetchAndDisplayProfessors();
+    this.reset();
+  } catch (error) {
+    console.error('Error deleting professor:', error);
+  }
+});
+//GET by ID
+document.getElementById('searchProfessorButton').addEventListener('click', async function(e) {
+    e.preventDefault();
+
+    const professorId = parseInt(document.getElementById('updateProfessorId').value);
+
+    if (isNaN(professorId) || professorId <= 0) {
+      alert('Please enter a valid Professor ID.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/professors/${professorId}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const professor = await response.json();
+
+      if (professor) {
+        document.getElementById('updateProfessorName').value = professor.name;
+        document.getElementById('updateProfessorEmail').value = professor.email;
+        document.getElementById('updateProfessorExpertise').value = professor.expertise;
+        document.getElementById('updateProfessorDescription').value = professor.description;
+        document.getElementById('updateProfessorImage').value = professor.image;
+      } else {
+        alert('Professor not found.');
+      }
+    } catch (error) {
+      console.error('Error fetching professor by ID:', error);
+      alert('Error fetching professor. Check the console.');
+    }
+  });
+
+  // PATCH
+  document.getElementById('updateProfessorForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const professorId = parseInt(document.getElementById('updateProfessorId').value);
+
+    if (isNaN(professorId) || professorId <= 0) {
+      alert('Please enter a valid Professor ID.');
+      return;
+    }
+
+  
+    const updatedProfessor = {
+      name: document.getElementById('updateProfessorName').value,
+      email: document.getElementById('updateProfessorEmail').value,
+      expertise: document.getElementById('updateProfessorExpertise').value,
+      description: document.getElementById('updateProfessorDescription').value,
+      image: document.getElementById('updateProfessorImage').value
+    };
+
+    try {
+      const response = await fetch(`/api/professors/${professorId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updatedProfessor)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const updatedProfessorData = await response.json();
+      console.log('Professor updated:', updatedProfessorData);
+
+      fetchAndDisplayProfessors();
+    } catch (error) {
+      console.error('Error updating professor:', error);
+      alert('Error updating professor. Check the console.');
+    }
+  });
+
+  async function fetchAndDisplayProfessors() {
+    try {
+      const response = await fetch('/api/professors');
+      const data = await response.json();
+      const tbody = document.querySelector('#professorsTable tbody');
+      tbody.innerHTML = '';
+
+      data.forEach(professor => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${professor.id}</td>
+          <td>${professor.name}</td>
+          <td>${professor.email}</td>
+          <td>${professor.expertise}</td>
+          <td>${professor.description}</td>
+          <td><img src="${professor.image}" alt="Professor Image" style="max-width: 80px; max-height: 80px;"></td>
+        `;
+        tbody.appendChild(row);
+      });
+    } catch (error) {
+      console.error('Error fetching professors:', error);
+      alert('Failed to load professors.');
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', fetchAndDisplayProfessors);
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

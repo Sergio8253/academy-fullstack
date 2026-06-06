@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Meta tags -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students Management - CRUD</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .crud-section { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  
+  <!-- Decorations Section -->
+  <section id="decorations">
+    <div class="figure-basic fig1"></div>
+    <div class="figure-basic fig2"></div>
+    <div class="figure-basic fig3"></div>
+  </section>
+
+  <div class="container py-5">
+    <h1 class="mb-4">Students Management</h1>
+
+    <!-- Create Student Form -->
+    <section class="crud-section">
+      <h2>Create Student</h2>
+      <form id="createStudentForm">
+        <div class="mb-3">
+          <label for="studentName" class="form-label">Name</label>
+          <input type="text" class="form-control" id="studentName" required>
+        </div>
+        <div class="mb-3">
+          <label for="studentEmail" class="form-label">Email</label>
+          <input type="email" class="form-control" id="studentEmail" required>
+        </div>
+        <div class="mb-3">
+          <label for="studentPhone" class="form-label">Phone</label>
+          <input type="number" class="form-control" id="studentPhone" required>
+        </div>
+        <div class="mb-3">
+          <label for="studentCourses" class="form-label">Courses (Hold Ctrl for multiple selection)</label>
+          <select class="form-select" id="studentCourses" required multiple></select>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Student</button>
+      </form>
+    </section>
+
+    <!-- Read Students: List Table -->
+    <section class="crud-section">
+      <h2>Students List</h2>
+      <table class="table" id="studentsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Courses</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Student rows will be inserted here via JS -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Update Student Form -->
+    <section class="crud-section">
+      <h2>Update Student</h2>
+      <form id="updateStudentForm">
+        <div class="mb-3">
+          <label for="updateStudentId" class="form-label">Student ID</label>
+          <input type="number" class="form-control" id="updateStudentId" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="searchStudentButton">Search</button>
+        <div class="mb-3 mt-3">
+          <label for="updateStudentName" class="form-label">Name</label>
+          <input type="text" class="form-control" id="updateStudentName" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateStudentEmail" class="form-label">Email</label>
+          <input type="email" class="form-control" id="updateStudentEmail" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateStudentPhone" class="form-label">Phone</label>
+          <input type="number" class="form-control" id="updateStudentPhone" required>
+        </div>
+        <div class="mb-3">
+          <label for="updateStudentCourses" class="form-label">Courses (Hold Ctrl for multiple selection)</label>
+          <select class="form-select" id="updateStudentCourses" required multiple></select>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Student</button>
+      </form>
+    </section>
+
+    <!-- Delete Student Form -->
+    <section class="crud-section">
+      <h2>Delete Student</h2>
+      <form id="deleteStudentForm">
+        <div class="mb-3">
+          <label for="deleteStudentId" class="form-label">Student ID</label>
+          <input type="number" class="form-control" id="deleteStudentId" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Delete Student</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-custom text-white text-center py-3">
+      <div class="container">
+          <p>&copy; 2025 Academy Course Management. All rights reserved.</p>
+      </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    //GET Students
+    fetch('/api/students')
+    .then(response => response.json())
+    .then(data => {
+    console.log("Students:", data);
+    })
+    .catch(error => console.error('Error fetching students:', error));
+
+    //POST Students
+    document.getElementById('createStudentForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const student = {
+        name: document.getElementById('studentName').value,
+        email: document.getElementById('studentEmail').value,
+        phone: document.getElementById('studentPhone').value,
+      };
+
+      const selectedCourseOptions = document.getElementById('studentCourses').selectedOptions;
+      const selectedCourseIds = Array.from(selectedCourseOptions).map(option => parseInt(option.value));
+
+      try {
+        const response = await fetch('/api/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(student)
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const createdStudent = await response.json();
+
+        for (const courseId of selectedCourseIds) {
+          await fetch('/api/enrollments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              studentId: createdStudent.id,
+              courseId: courseId
+            })
+          });
+        }
+
+        fetchAndDisplayStudents();
+        this.reset();
+      } catch (error) {
+        console.error('Error creating student or enrollments:', error);
+        alert('Error. Check the console.');
+      }
+    });
+
+
+   
+    window.addEventListener('DOMContentLoaded', fetchAndDisplayStudents);
+
+    //DELETE Student
+    document.getElementById('deleteStudentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const studentId = parseInt(document.getElementById('deleteStudentId').value);
+
+    try {
+        const response = await fetch(`/api/students/${studentId}`, {
+        method: 'DELETE',
+        });
+
+        if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        console.log(`Student with ID ${studentId} deleted.`);
+        fetchAndDisplayStudents();
+        this.reset();
+    } catch (error) {
+        console.error('Error deleting student:', error);
+    }
+    });
+
+    //GET by ID
+    document.getElementById('searchStudentButton').addEventListener('click', async function(e) {
+    e.preventDefault();
+
+    const studentId = parseInt(document.getElementById('updateStudentId').value);
+
+    if (isNaN(studentId) || studentId <= 0) {
+      alert('Please enter a valid Student ID.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/students/${studentId}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const student = await response.json();
+
+      if (student) {
+        document.getElementById('updateStudentName').value = student.name;
+        document.getElementById('updateStudentEmail').value = student.email;
+        document.getElementById('updateStudentPhone').value = student.phone;
+      } else {
+        alert('Student not found.');
+      }
+    } catch (error) {
+      console.error('Error fetching student by ID:', error);
+      alert('Error fetching student. Check the console.');
+    }
+  });
+
+  // PATCH
+  document.getElementById('updateStudentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const studentId = parseInt(document.getElementById('updateStudentId').value);
+
+    if (isNaN(studentId) || studentId <= 0) {
+      alert('Please enter a valid Student ID.');
+      return;
+    }
+
+  
+    const updatedStudent = {
+      name: document.getElementById('updateStudentName').value,
+      email: document.getElementById('updateStudentEmail').value,
+      phone: document.getElementById('updateStudentPhone').value
+    };
+
+    try {
+      const response = await fetch(`/api/students/${studentId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updatedStudent)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const updatedStudentData = await response.json();
+      console.log('Student updated:', updatedStudentData);
+
+      fetchAndDisplayStudents();
+    } catch (error) {
+      console.error('Error updating student:', error);
+      alert('Error updating student. Check the console.');
+    }
+  });
+
+  async function fetchAndDisplayStudents() {
+  try {
+    const response = await fetch('/api/students');
+    const data = await response.json();
+    const tbody = document.querySelector('#studentsTable tbody');
+    tbody.innerHTML = '';
+
+    data.forEach(student => {
+      const courseNames = student.enrollments.map(enrollment => enrollment.course.name);
+      const coursesStr = courseNames.join(', ');
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${student.id}</td>
+        <td>${student.name}</td>
+        <td>${student.email}</td>
+        <td>${student.phone}</td>
+        <td>${coursesStr}</td>
+      `;
+      tbody.appendChild(row);
+    });
+  } catch (error) {
+    console.error('Error fetching students:', error);
+    alert('Failed to load students.');
+  }
+}
+
+  window.addEventListener('DOMContentLoaded', fetchAndDisplayStudents);
+
+  async function loadCourses() {
+    try {
+      const response = await fetch('/api/courses');
+      const courses = await response.json();
+
+      const createSelect = document.getElementById('studentCourses');
+      const updateSelect = document.getElementById('updateStudentCourses');
+
+      createSelect.innerHTML = '';
+      updateSelect.innerHTML = '';
+
+      courses.forEach(course => {
+        const option1 = document.createElement('option');
+        option1.value = course.id;
+        option1.textContent = course.name;
+        createSelect.appendChild(option1);
+
+        const option2 = document.createElement('option');
+        option2.value = course.id;
+        option2.textContent = course.name;
+        updateSelect.appendChild(option2);
+      });
+    } catch (err) {
+      console.error('Error loading courses:', err);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    fetchAndDisplayStudents();
+    loadCourses(); 
+  });
+
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
